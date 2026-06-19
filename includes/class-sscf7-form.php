@@ -2,7 +2,7 @@
 /**
  * Form integration — injects hidden fields and validates submissions.
  *
- * @package CF7_Anti_Spam_Shield
+ * @package Supple_Spam_Shield_CF7
  * @since   1.0.0
  */
 
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Handles CF7 form modifications and validation.
  */
-class CF7AS_Form {
+class SSCF7_Form {
 
 	/**
 	 * Initialize hooks.
@@ -42,10 +42,10 @@ class CF7AS_Form {
 	 * @return string
 	 */
 	public static function inject_fields( $content ) {
-		$fields  = '<input type="hidden" name="cf7as_ts" value="' . esc_attr( time() ) . '" />';
-		$fields .= '<div class="cf7as-hp-wrap" aria-hidden="true" tabindex="-1">';
-		$fields .= '<label>' . esc_html__( 'Leave empty', 'cf7-anti-spam-shield' );
-		$fields .= ' <input type="text" name="cf7as_hp_field" value="" autocomplete="new-password" tabindex="-1" />';
+		$fields  = '<input type="hidden" name="sscf7_ts" value="' . esc_attr( time() ) . '" />';
+		$fields .= '<div class="sscf7-hp-wrap" aria-hidden="true" tabindex="-1">';
+		$fields .= '<label>' . esc_html__( 'Leave empty', 'supple-spam-shield-cf7' );
+		$fields .= ' <input type="text" name="sscf7_hp_field" value="" autocomplete="new-password" tabindex="-1" />';
 		$fields .= '</label></div>';
 
 		/**
@@ -56,7 +56,7 @@ class CF7AS_Form {
 		 * @param string $fields  Hidden fields HTML.
 		 * @param string $content Original form content.
 		 */
-		$fields = apply_filters( 'cf7as_hidden_fields', $fields, $content );
+		$fields = apply_filters( 'sscf7_hidden_fields', $fields, $content );
 
 		return $content . $fields;
 	}
@@ -69,10 +69,10 @@ class CF7AS_Form {
 	 * @return WPCF7_Validation
 	 */
 	public static function validate( $result, $tags ) {
-		$spam_reason = CF7AS_Checks::run();
+		$spam_reason = SSCF7_Checks::run();
 
 		if ( $spam_reason ) {
-			CF7AS_Logger::log( $spam_reason );
+			SSCF7_Logger::log( $spam_reason );
 
 			if ( ! empty( $tags ) ) {
 				$result->invalidate(
@@ -86,8 +86,8 @@ class CF7AS_Form {
 					 * @param string $spam_reason  Internal reason code.
 					 */
 					apply_filters(
-						'cf7as_error_message',
-						__( 'Your message could not be sent. Please try again later.', 'cf7-anti-spam-shield' ),
+						'sscf7_error_message',
+						__( 'Your message could not be sent. Please try again later.', 'supple-spam-shield-cf7' ),
 						$spam_reason
 					)
 				);
@@ -102,7 +102,7 @@ class CF7AS_Form {
 			 *
 			 * @param string $spam_reason Reason the submission was blocked.
 			 */
-			do_action( 'cf7as_spam_blocked', $spam_reason );
+			do_action( 'sscf7_spam_blocked', $spam_reason );
 		}
 
 		return $result;
@@ -119,26 +119,26 @@ class CF7AS_Form {
 		}
 
 		wp_enqueue_script(
-			'cf7-anti-spam-shield',
-			CF7AS_PLUGIN_URL . 'assets/js/cf7as-frontend.js',
+			'supple-spam-shield-cf7',
+			SSCF7_PLUGIN_URL . 'assets/js/sscf7-frontend.js',
 			array(),
-			CF7AS_VERSION,
+			SSCF7_VERSION,
 			true
 		);
 
 		wp_localize_script(
-			'cf7-anti-spam-shield',
-			'cf7as_settings',
+			'supple-spam-shield-cf7',
+			'sscf7_settings',
 			array(
-				'disable_submit' => (bool) CF7AS_Settings::get( 'disable_submit', false ),
+				'disable_submit' => (bool) SSCF7_Settings::get( 'disable_submit', false ),
 			)
 		);
 
 		wp_enqueue_style(
-			'cf7-anti-spam-shield',
-			CF7AS_PLUGIN_URL . 'assets/css/cf7as-frontend.css',
+			'supple-spam-shield-cf7',
+			SSCF7_PLUGIN_URL . 'assets/css/sscf7-frontend.css',
 			array(),
-			CF7AS_VERSION
+			SSCF7_VERSION
 		);
 	}
 }

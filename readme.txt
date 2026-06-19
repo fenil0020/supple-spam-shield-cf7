@@ -1,11 +1,11 @@
-=== CF7 Anti-Spam Shield ===
+=== Supple Spam Shield for CF7 ===
 Contributors: supplesolutions
 Donate link: https://supple.com.au
 Tags: contact form 7, anti-spam, spam protection, honeypot, rate limiting
 Requires at least: 5.5
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ Lightweight anti-spam protection for Contact Form 7 — no external APIs, no CAP
 
 == Description ==
 
-CF7 Anti-Spam Shield adds multiple layers of invisible spam protection to your Contact Form 7 forms. It works silently in the background without adding CAPTCHAs, puzzles, or any other user-facing elements that hurt conversions.
+Supple Spam Shield for CF7 adds multiple layers of invisible spam protection to your Contact Form 7 forms. It works silently in the background without adding CAPTCHAs, puzzles, or any other user-facing elements that hurt conversions.
 
 **How it works — 5 layers of protection:**
 
@@ -27,7 +27,7 @@ CF7 Anti-Spam Shield adds multiple layers of invisible spam protection to your C
 
 * Optional Cyrillic character blocking for sites that don't expect non-Latin submissions
 * Spam log with statistics — see what's being blocked and why
-* Settings page under Settings > CF7 Anti-Spam
+* Settings page under Settings > Supple Spam Shield
 * Quick-access settings link on the Plugins page
 * Clean uninstall — removes all data when deleted
 * Developer-friendly with filters and actions for extending functionality
@@ -37,9 +37,9 @@ CF7 Anti-Spam Shield adds multiple layers of invisible spam protection to your C
 
 == Installation ==
 
-1. Upload the `cf7-antispam-shield` folder to `/wp-content/plugins/`.
+1. Upload the `supple-spam-shield-cf7` folder to `/wp-content/plugins/`.
 2. Activate the plugin through the Plugins menu in WordPress.
-3. Go to Settings > CF7 Anti-Spam to configure (optional — sensible defaults are applied automatically).
+3. Go to Settings > Supple Spam Shield to configure (optional — sensible defaults are applied automatically).
 
 **Requirements:**
 
@@ -51,7 +51,7 @@ CF7 Anti-Spam Shield adds multiple layers of invisible spam protection to your C
 
 = Does this replace reCAPTCHA or Akismet? =
 
-It can, but it also works alongside them. CF7 Anti-Spam Shield provides invisible protection that doesn't require user interaction, while reCAPTCHA and Akismet use different detection methods. Using them together gives you the strongest protection.
+It can, but it also works alongside them. Supple Spam Shield for CF7 provides invisible protection that doesn't require user interaction, while reCAPTCHA and Akismet use different detection methods. Using them together gives you the strongest protection.
 
 = Will legitimate users ever be blocked? =
 
@@ -63,7 +63,7 @@ No. The plugin adds minimal overhead — a tiny JavaScript file (under 1 KB) and
 
 = Can I add my own spam checks? =
 
-Yes. Developers can use the `cf7as_spam_checks` filter to add custom check functions, the `cf7as_disallowed_words` filter to modify the word list, and the `cf7as_spam_blocked` action to trigger custom behavior when spam is detected.
+Yes. Developers can use the `sscf7_spam_checks` filter to add custom check functions, the `sscf7_disallowed_words` filter to modify the word list, and the `sscf7_spam_blocked` action to trigger custom behavior when spam is detected.
 
 = Does it work with caching plugins? =
 
@@ -80,6 +80,16 @@ They are rejected with a generic error message. If logging is enabled (default),
 
 == Changelog ==
 
+= 1.1.0 =
+* Improved: disallowed-word matching now respects word boundaries, so common terms no longer trigger inside legitimate words (e.g. "cialis" within "specialist").
+* Improved: rate limiting now counts every submission attempt from an IP, including blocked ones, so repeat offenders are throttled sooner.
+* Improved: URL detection also catches `www.` links, not just `http(s)://`.
+* Security: client IP detection now uses `REMOTE_ADDR` by default and ignores spoofable forwarded headers unless explicitly trusted via the new `sscf7_trust_proxy_headers` filter (recommended for sites behind Cloudflare or a reverse proxy).
+* Fixed: honeypot false positives caused by browser autofill and placeholder values.
+* Fixed: timestamp check made resilient to page caching and late JavaScript execution, with a server-side fallback.
+* Added: `Requires Plugins: contact-form-7` header for native dependency handling on WordPress 6.5+.
+* Changed: author updated to Supple.
+
 = 1.0.0 =
 * Initial release
 * Honeypot hidden field trap
@@ -94,6 +104,9 @@ They are rejected with a generic error message. If logging is enabled (default),
 
 == Upgrade Notice ==
 
+= 1.1.0 =
+Fewer false positives, hardened IP detection for rate limiting, and improved spam matching. Recommended update.
+
 = 1.0.0 =
 Initial release.
 
@@ -101,21 +114,23 @@ Initial release.
 
 **Available filters:**
 
-* `cf7as_spam_checks` — Add, remove, or reorder spam check functions
-* `cf7as_disallowed_words` — Modify the disallowed words list at runtime
-* `cf7as_hidden_fields` — Customize the hidden form fields HTML
-* `cf7as_error_message` — Change the error message shown to blocked users
-* `cf7as_log_entry` — Modify or suppress individual log entries
+* `sscf7_spam_checks` — Add, remove, or reorder spam check functions
+* `sscf7_disallowed_words` — Modify the disallowed words list at runtime
+* `sscf7_hidden_fields` — Customize the hidden form fields HTML
+* `sscf7_error_message` — Change the error message shown to blocked users
+* `sscf7_log_entry` — Modify or suppress individual log entries
+* `sscf7_trust_proxy_headers` — Return true to trust forwarded IP headers (for sites behind a trusted proxy/CDN)
+* `sscf7_proxy_headers` — Customize which forwarded headers are inspected, in priority order
 
 **Available actions:**
 
-* `cf7as_loaded` — Fires after the plugin is fully initialized
-* `cf7as_spam_blocked` — Fires when a submission is blocked (receives the reason string)
+* `sscf7_loaded` — Fires after the plugin is fully initialized
+* `sscf7_spam_blocked` — Fires when a submission is blocked (receives the reason string)
 
 **Example — Add a custom spam check:**
 
 `
-add_filter( 'cf7as_spam_checks', function( $checks ) {
+add_filter( 'sscf7_spam_checks', function( $checks ) {
     $checks[] = function() {
         // Your custom logic here.
         // Return a string (reason) to block, or false to pass.

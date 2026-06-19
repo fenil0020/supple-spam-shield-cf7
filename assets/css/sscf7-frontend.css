@@ -1,12 +1,12 @@
 /**
- * CF7 Anti-Spam Shield — Frontend styles.
+ * Supple Spam Shield for CF7 — Frontend styles.
  *
  * Hides the honeypot field from human visitors.
  *
- * @package CF7_Anti_Spam_Shield
+ * @package Supple_Spam_Shield_CF7
  * @since   1.0.0
  */
-.cf7as-hp-wrap {
+.sscf7-hp-wrap {
 	position: absolute !important;
 	left: -9999px !important;
 	height: 0 !important;
