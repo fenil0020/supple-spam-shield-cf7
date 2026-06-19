@@ -2,7 +2,7 @@
 /**
  * Spam logging.
  *
- * @package CF7_Anti_Spam_Shield
+ * @package Supple_Spam_Shield_CF7
  * @since   1.0.0
  */
 
@@ -13,14 +13,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Handles logging of blocked spam submissions.
  */
-class CF7AS_Logger {
+class SSCF7_Logger {
 
 	/**
 	 * Option key for the spam log.
 	 *
 	 * @var string
 	 */
-	const LOG_OPTION = 'cf7as_spam_log';
+	const LOG_OPTION = 'sscf7_spam_log';
 
 	/**
 	 * Maximum number of log entries to keep.
@@ -36,7 +36,7 @@ class CF7AS_Logger {
 	 * @return void
 	 */
 	public static function log( $reason ) {
-		$ip = CF7AS_Checks::get_client_ip();
+		$ip = SSCF7_Checks::get_client_ip();
 
 		$entry = array(
 			'time'   => current_time( 'mysql' ),
@@ -55,13 +55,13 @@ class CF7AS_Logger {
 		 * @param array  $entry  Log entry data.
 		 * @param string $reason Spam reason code.
 		 */
-		$entry = apply_filters( 'cf7as_log_entry', $entry, $reason );
+		$entry = apply_filters( 'sscf7_log_entry', $entry, $reason );
 
 		if ( false === $entry ) {
 			return;
 		}
 
-		if ( CF7AS_Settings::get( 'enable_logging', true ) ) {
+		if ( SSCF7_Settings::get( 'enable_logging', true ) ) {
 			$log   = get_option( self::LOG_OPTION, array() );
 			$log[] = $entry;
 
@@ -76,7 +76,7 @@ class CF7AS_Logger {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional debug logging.
 			error_log(
 				sprintf(
-					'[CF7 Anti-Spam Shield] Blocked: %s | IP: %s | URI: %s',
+					'[Supple Spam Shield for CF7] Blocked: %s | IP: %s | URI: %s',
 					$reason,
 					$ip,
 					$entry['uri']
